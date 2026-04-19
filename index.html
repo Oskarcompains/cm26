@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Championship Manager 03/04</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,'MS Sans Serif',Arial,sans-serif;font-size:11px;background:#a8a49a;color:#1a1a0a;overflow:hidden;height:100vh;user-select:none}
+#root{height:100vh;display:flex;flex-direction:column}
+
+/* ── Rating boxes ─── */
+.ra{display:inline-block;min-width:24px;text-align:center;padding:0 3px;font-weight:bold;font-size:10px;color:#fff;line-height:15px;border-radius:1px}
+.ra6{background:#00008b}.ra5{background:#0055cc}.ra4{background:#1a7a1a}.ra3{background:#7a9a1a}.ra2{background:#c8a000}.ra1{background:#cc5500}.ra0{background:#aa0000}
+
+/* ── Top header bar ─── */
+.cm-header{background:linear-gradient(180deg,#5c6e3a 0%,#4a5a2a 100%);color:#fff;
+  display:flex;align-items:stretch;border-bottom:2px solid #3a4820;height:36px;flex-shrink:0}
+.cm-header-club{padding:0 14px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.2);border-right:1px solid #3a4820}
+.cm-header-club .crest{width:22px;height:22px;background:#1a1a6a;border:2px solid #c8a000;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#c8a000;font-size:8px;font-weight:bold}
+.cm-header-club .name{font-size:13px;font-weight:bold;letter-spacing:0.5px}
+.cm-header-info{display:flex;align-items:center;padding:0 10px;gap:16px;font-size:11px}
+.cm-header-info .hi{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 10px;border-right:1px solid rgba(255,255,255,0.15)}
+.cm-header-info .hi .lbl{font-size:9px;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px}
+.cm-header-info .hi .val{font-weight:bold;color:#c8e890}
+.cm-header-right{margin-left:auto;display:flex;align-items:center;padding:0 12px;gap:8px;font-size:10px;opacity:0.8}
+
+/* ── Layout ─── */
+.cm-layout{display:flex;flex:1;overflow:hidden}
+
+/* ── Left sidebar ─── */
+.cm-sidebar{width:148px;background:linear-gradient(180deg,#4a5a2a 0%,#3a4820 100%);
+  flex-shrink:0;display:flex;flex-direction:column;overflow:hidden;border-right:2px solid #2a3810}
+.nav-section{border-bottom:1px solid rgba(255,255,255,0.08)}
+.nav-label{padding:5px 8px;font-size:9px;color:#8aaa5a;text-transform:uppercase;letter-spacing:0.8px;
+  font-weight:bold;background:rgba(0,0,0,0.2)}
+.nav-item{padding:5px 14px;cursor:pointer;font-size:11px;color:#d8e8c0;display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.1s}
+.nav-item:hover{background:rgba(255,255,255,0.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,0.18);color:#fff;font-weight:bold;border-left:3px solid #c8e890}
+.nav-item.active::before{content:"";display:block}
+
+/* Next match widget */
+.next-match{margin:8px 6px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);
+  border-radius:2px;padding:6px 8px;font-size:10px;color:#c8e890}
+.next-match .nm-title{font-size:9px;text-transform:uppercase;letter-spacing:0.5px;color:#8aaa5a;margin-bottom:4px}
+.next-match .nm-teams{font-weight:bold;color:#fff;font-size:11px;line-height:1.4}
+.next-match .nm-meta{color:#9aaa7a;margin-top:2px;font-size:9px}
+
+/* ── Main content area ─── */
+.cm-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.cm-content-header{background:linear-gradient(180deg,#9aab7a 0%,#8a9b6a 100%);
+  padding:0;display:flex;align-items:stretch;border-bottom:2px solid #6a7b4a;flex-shrink:0}
+.cm-page-title{padding:0 14px;display:flex;align-items:center;font-weight:bold;font-size:12px;
+  color:#fff;border-right:1px solid #6a7b4a;background:rgba(0,0,0,0.15);min-width:160px}
+.cm-tabs{display:flex;align-items:stretch;padding:0 4px}
+.cm-tab{padding:0 12px;cursor:pointer;font-size:11px;color:#e0ecc0;display:flex;align-items:center;
+  border-right:1px solid rgba(0,0,0,0.15);transition:background 0.1s}
+.cm-tab:hover{background:rgba(255,255,255,0.15);color:#fff}
+.cm-tab.active{background:#c8c4b0;color:#3a4820;font-weight:bold;border-top:2px solid #c8e890}
+.cm-content-body{flex:1;overflow:hidden;background:#c8c4b0}
+
+/* ── Tables ─── */
+.cm-table{width:100%;border-collapse:collapse;font-size:11px}
+.cm-table th{background:#7a8b5a;color:#fff;padding:3px 5px;text-align:left;font-weight:normal;
+  font-size:10px;border-right:1px solid #5a6b3a;white-space:nowrap;position:sticky;top:0;z-index:2}
+.cm-table td{padding:2px 5px;border-bottom:1px solid #d8d4c4;border-right:1px solid #d8d4c4;white-space:nowrap}
+.cm-table tbody tr:nth-child(even) td{background:#eae7d6}
+.cm-table tbody tr:nth-child(odd)  td{background:#f5f2e8}
+.cm-table tbody tr:hover td{background:#ccddb0!important}
+.cm-table tbody tr.sel td{background:#b8d498!important;font-weight:bold}
+
+/* ── Buttons ─── */
+.cm-btn{background:linear-gradient(180deg,#7a8b5a 0%,#5a6b3a 100%);color:#fff;
+  border:1px solid #3a4820;padding:3px 10px;cursor:pointer;font-size:11px;font-family:Tahoma,sans-serif;
+  transition:background 0.1s;border-radius:1px}
+.cm-btn:hover{background:linear-gradient(180deg,#8a9b6a 0%,#6a7b4a 100%)}
+.cm-btn.active{background:linear-gradient(180deg,#4a5820 0%,#3a4810 100%);border-color:#2a3810}
+.cm-btn.sm{padding:2px 7px;font-size:10px}
+.cm-btn.primary{background:linear-gradient(180deg,#3a6aaa 0%,#1a4a8a 100%);border-color:#0a2a6a}
+.cm-btn.primary:hover{background:linear-gradient(180deg,#4a7aba 0%,#2a5a9a 100%)}
+.cm-btn:disabled{opacity:0.4;cursor:default}
+
+/* ── Status bar ─── */
+.cm-statusbar{background:linear-gradient(180deg,#5c6e3a 0%,#4a5a2a 100%);color:#c8e890;
+  padding:2px 10px;font-size:10px;display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;border-top:1px solid #3a4820}
+
+/* ── Overview screen ─── */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;height:100%;overflow:auto}
+.ov-card{background:#f0ede0;border:1px solid #b8b4a4;padding:10px}
+.ov-card h3{font-size:11px;font-weight:bold;color:#3a4820;margin-bottom:6px;
+  padding-bottom:4px;border-bottom:1px solid #ccc}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="cm-data.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="cm-screens.jsx"></script>
+<script type="text/babel" src="cm-match.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const TWEAK_DEFAULTS = {
+  "shirtColor": "#1a1a6a",
+  "accentColor": "#c8a000",
+  "compactMode": true
+};
+
+// ── Overview Screen ──────────────────────────────────────────────────────────
+function OverviewScreen({ data, onNavigate }) {
+  const formPlayers = [...data.players]
+    .sort((a,b)=>{
+      const avgA = a.form.reduce((s,v)=>s+v,0)/a.form.length;
+      const avgB = b.form.reduce((s,v)=>s+v,0)/b.form.length;
+      return avgB - avgA;
+    }).slice(0,5);
+  return (
+    <div className="overview-grid">
+      <div className="ov-card">
+        <h3>&#128240; Club News</h3>
+        {data.inbox.map(m=>(
+          <div key={m.id} style={{padding:"4px 0",borderBottom:"1px solid #e0ddd0",fontSize:10,
+            fontWeight:m.read?"normal":"bold",color:m.read?"#555":"#1a1a0a",cursor:"pointer"}}
+            onClick={()=>onNavigate("inbox")}>
+            <span style={{color:"#3a4820"}}>{m.from}</span>
+            <span style={{color:"#888",margin:"0 4px"}}>·</span>
+            {m.subject}
+          </div>
+        ))}
+      </div>
+      <div className="ov-card">
+        <h3>&#128202; Season Summary</h3>
+        {[
+          ["League Position","2nd / 18"],
+          ["Points","58 (18W 4D 6L)"],
+          ["Goals For / Against","52 / 28"],
+          ["Top Scorer","Del Piero (14)"],
+          ["UCL Progress","Quarter-Final"],
+          ["Balance",fmt(data.club.balance)],
+          ["Weekly Wages",fmt(data.club.wages)],
+        ].map(([k,v])=>(
+          <div key={k} style={{display:"flex",justifyContent:"space-between",
+            padding:"3px 0",borderBottom:"1px solid #e8e4d4",fontSize:10}}>
+            <span style={{color:"#555"}}>{k}</span>
+            <span style={{fontWeight:"bold"}}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <div className="ov-card">
+        <h3>&#11088; Best in Form</h3>
+        <table style={{width:"100%",borderCollapse:"collapse",fontSize:10}}>
+          <tbody>
+            {formPlayers.map(p=>(
+              <tr key={p.id}>
+                <td style={{padding:"2px 4px",borderBottom:"1px solid #e0ddd0"}}>{p.name}</td>
+                <td style={{padding:"2px 4px",borderBottom:"1px solid #e0ddd0",color:"#555"}}>{p.pos}</td>
+                <td style={{padding:"2px 4px",borderBottom:"1px solid #e0ddd0"}}>
+                  <AvgForm form={p.form}/>
+                </td>
+                <td style={{padding:"2px 4px",borderBottom:"1px solid #e0ddd0"}}>
+                  {p.form.slice(-5).map((r,i)=>(
+                    <span key={i} style={{fontSize:9,padding:"0 1px",color:r>=7.5?"#007700":r>=6.5?"#888":"#aa0000"}}>{r.toFixed(1)}</span>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="ov-card">
+        <h3>&#128197; Next Fixtures</h3>
+        {data.fixtures.slice(0,4).map(f=>{
+          const isHome = f.home==="Juventus";
+          return (
+            <div key={f.id} style={{padding:"3px 0",borderBottom:"1px solid #e0ddd0",fontSize:10,
+              display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{color:"#555",fontSize:9}}>{f.date}</span>
+              <span style={{fontWeight:"bold"}}>
+                {isHome ? `vs ${f.away}` : `@ ${f.home}`}
+              </span>
+              <span style={{fontSize:9,color:f.comp.includes("UCL")?"#00006a":"#555"}}>{f.comp}</span>
+            </div>
+          );
+        })}
+        <button className="cm-btn sm" style={{marginTop:6}} onClick={()=>onNavigate("fixtures")}>
+          View All Fixtures
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Main App ─────────────────────────────────────────────────────────────────
+const NAV = [
+  { section:"CLUB",    items:[
+    { id:"overview",  label:"Overview",   icon:"&#127968;" },
+    { id:"inbox",     label:"Inbox",      icon:"&#128232;" },
+  ]},
+  { section:"PLAYERS", items:[
+    { id:"squad",     label:"Squad",      icon:"&#128101;" },
+    { id:"transfers", label:"Transfers",  icon:"&#128176;" },
+  ]},
+  { section:"TEAM",    items:[
+    { id:"tactics",   label:"Tactics",   icon:"&#9881;" },
+  ]},
+  { section:"COMPETITION", items:[
+    { id:"fixtures",  label:"Fixtures",  icon:"&#128197;" },
+    { id:"results",   label:"Results",   icon:"&#128203;" },
+    { id:"league",    label:"League",    icon:"&#127942;" },
+  ]},
+];
+
+const PAGE_TITLES = {
+  overview:"Club Overview", squad:"Squad", tactics:"Tactics & Formation",
+  fixtures:"Fixtures", results:"Results", league:"Serie A Table",
+  transfers:"Transfer Market", inbox:"Inbox", match:"Match Day"
+};
+
+function App() {
+  const [tweaks] = useState(TWEAK_DEFAULTS);
+  const [screen, setScreen] = useState(()=>localStorage.getItem("cm_screen")||"overview");
+  const [players, setPlayers] = useState(CM.players);
+  const [lineup,  setLineup]  = useState(CM.lineup);
+  const [formation, setFormation] = useState(CM.formation);
+  const [balance, setBalance] = useState(CM.club.balance);
+  const [fixtures, setFixtures] = useState(CM.fixtures);
+  const [results,  setResults]  = useState(CM.results);
+  const [activeFixture, setActiveFixture] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const [tweakVisible, setTweakVisible] = useState(false);
+  const [shirtColor, setShirtColor] = useState(tweaks.shirtColor);
+
+  useEffect(()=>{ localStorage.setItem("cm_screen", screen); }, [screen]);
+
+  useEffect(()=>{
+    window.addEventListener("message", e=>{
+      if(e.data?.type==="__activate_edit_mode")   setTweakVisible(true);
+      if(e.data?.type==="__deactivate_edit_mode") setTweakVisible(false);
+    });
+    window.parent.postMessage({type:"__edit_mode_available"},"*");
+  },[]);
+
+  function navigate(s) { setActiveFixture(null); setScreen(s); }
+
+  function handlePlayMatch(fixture) {
+    setActiveFixture(fixture);
+    setScreen("match");
+  }
+
+  function handleMatchFinish() {
+    setScreen("fixtures");
+    setActiveFixture(null);
+  }
+
+  function handleBid(player) {
+    if(player.value > balance) return;
+    setBalance(b => b - player.value);
+    const newPlayer = { ...player, inTactics:false, form:[6.5,6.8,7.0,6.7,6.9], morale:"Good", contract:2007 };
+    setPlayers(p => [...p, newPlayer]);
+    setNotifications(n=>[...n, `&#10003; Bid accepted for ${player.name} — ${fmt(player.value)}`]);
+  }
+
+  const data = { ...CM, players, fixtures, results, club:{...CM.club, balance}, inbox:CM.inbox };
+  const unread = CM.inbox.filter(m=>!m.read).length;
+  const nextF  = fixtures[0];
+
+  return (
+    <>
+      {/* ── Header ── */}
+      <div className="cm-header">
+        <div className="cm-header-club">
+          <div className="crest">JUV</div>
+          <span className="name">Juventus</span>
+        </div>
+        <div className="cm-header-info">
+          <div className="hi">
+            <span className="lbl">Season</span>
+            <span className="val">{CM.season}</span>
+          </div>
+          <div className="hi">
+            <span className="lbl">Date</span>
+            <span className="val">{CM.date.weekday} {CM.date.day} {CM.date.month} {CM.date.year}</span>
+          </div>
+          <div className="hi">
+            <span className="lbl">League</span>
+            <span className="val">2nd — {CM.league.pts}pts</span>
+          </div>
+          <div className="hi">
+            <span className="lbl">Balance</span>
+            <span className="val" style={{color:balance<5000000?"#ffaaaa":"#c8e890"}}>{fmt(balance)}</span>
+          </div>
+          <div className="hi">
+            <span className="lbl">Next Match</span>
+            <span className="val" style={{fontSize:10}}>{nextF ? `${nextF.home} v ${nextF.away}` : "—"}</span>
+          </div>
+        </div>
+        <div className="cm-header-right">
+          <span style={{color:"#c8e890"}}>Serie A 2003/04</span>
+        </div>
+      </div>
+
+      {/* ── Body ── */}
+      <div className="cm-layout">
+        {/* ── Sidebar ── */}
+        <div className="cm-sidebar">
+          {NAV.map(section=>(
+            <div className="nav-section" key={section.section}>
+              <div className="nav-label">{section.section}</div>
+              {section.items.map(item=>(
+                <div key={item.id}
+                  className={`nav-item${screen===item.id?" active":""}`}
+                  onClick={()=>navigate(item.id)}>
+                  <span style={{fontSize:10}} dangerouslySetInnerHTML={{__html:item.icon}}/>
+                  <span>{item.label}</span>
+                  {item.id==="inbox" && unread>0 &&
+                    <span style={{marginLeft:"auto",background:"#cc2200",color:"#fff",
+                      borderRadius:"50%",width:14,height:14,display:"flex",alignItems:"center",
+                      justifyContent:"center",fontSize:8,fontWeight:"bold"}}>{unread}</span>}
+                </div>
+              ))}
+            </div>
+          ))}
+
+          {/* Next match widget */}
+          {nextF && (
+            <div className="next-match">
+              <div className="nm-title">Next Match</div>
+              <div className="nm-teams">{nextF.home}<br/>vs {nextF.away}</div>
+              <div className="nm-meta">{nextF.date} · {nextF.comp}</div>
+              <button className="cm-btn sm primary" style={{marginTop:6,width:"100%"}}
+                onClick={()=>handlePlayMatch(nextF)}>&#9654; Play</button>
+            </div>
+          )}
+
+          <div style={{flex:1}}/>
+          <div style={{padding:"6px 8px",fontSize:9,color:"#6a8a4a",borderTop:"1px solid rgba(255,255,255,0.08)"}}>
+            Championship Manager<br/>03/04 · Unofficial Prototype
+          </div>
+        </div>
+
+        {/* ── Main area ── */}
+        <div className="cm-main">
+          <div className="cm-content-header">
+            <div className="cm-page-title">{PAGE_TITLES[screen]||screen}</div>
+            {screen==="squad" && (
+              <div className="cm-tabs">
+                <div className="cm-tab active">Squad</div>
+                <div className="cm-tab" onClick={()=>navigate("tactics")}>Tactics</div>
+              </div>
+            )}
+            {screen==="tactics" && (
+              <div className="cm-tabs">
+                <div className="cm-tab" onClick={()=>navigate("squad")}>Squad</div>
+                <div className="cm-tab active">Formation</div>
+              </div>
+            )}
+            {(screen==="fixtures"||screen==="results"||screen==="league") && (
+              <div className="cm-tabs">
+                {["fixtures","results","league"].map(s=>(
+                  <div key={s} className={`cm-tab${screen===s?" active":""}`}
+                    onClick={()=>navigate(s)} style={{textTransform:"capitalize"}}>{s}</div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="cm-content-body">
+            {screen==="overview"  && <OverviewScreen data={data} onNavigate={navigate}/>}
+            {screen==="squad"     && <SquadScreen players={players} selectedPlayer={selectedPlayer} onPlayerClick={setSelectedPlayer}/>}
+            {screen==="tactics"   && <TacticsScreen players={players} lineup={lineup} setLineup={setLineup} formation={formation} setFormation={setFormation}/>}
+            {screen==="fixtures"  && <FixturesScreen fixtures={fixtures} onPlayMatch={handlePlayMatch}/>}
+            {screen==="results"   && <ResultsScreen results={results}/>}
+            {screen==="league"    && <LeagueScreen table={CM.table}/>}
+            {screen==="transfers" && <TransfersScreen market={CM.transferMarket} balance={balance} onBid={handleBid} notifications={notifications}/>}
+            {screen==="inbox"     && <InboxScreen inbox={CM.inbox}/>}
+            {screen==="match" && activeFixture &&
+              <MatchScreen fixture={activeFixture} lineup={lineup} players={players} onFinish={handleMatchFinish}/>}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Status bar ── */}
+      <div className="cm-statusbar">
+        <span>Juventus FC · Manager Mode · {CM.season}</span>
+        <span style={{color:"#fff",opacity:0.6}}>
+          {players.filter(p=>p.inTactics).length} in XI · {players.length} squad · Wages: {fmt(CM.club.wages)}/wk
+        </span>
+        <span>Serie A: 2nd · UCL: QF</span>
+      </div>
+
+      {/* ── Tweaks panel ── */}
+      {tweakVisible && (
+        <div style={{position:"fixed",bottom:36,right:12,width:220,background:"#f0ede0",
+          border:"2px solid #5a6b3a",boxShadow:"0 4px 16px rgba(0,0,0,0.4)",zIndex:1000,fontFamily:"Tahoma,sans-serif"}}>
+          <div style={{background:"linear-gradient(180deg,#5c6e3a,#4a5a2a)",color:"#fff",
+            padding:"6px 10px",fontSize:11,fontWeight:"bold",display:"flex",justifyContent:"space-between"}}>
+            Tweaks
+            <span style={{cursor:"pointer",opacity:0.7}} onClick={()=>setTweakVisible(false)}>&#10005;</span>
+          </div>
+          <div style={{padding:10,fontSize:11,display:"flex",flexDirection:"column",gap:10}}>
+            <div>
+              <label style={{display:"block",marginBottom:3,color:"#555",fontSize:10}}>SHIRT COLOR (pitch)</label>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                {["#1a1a6a","#aa0000","#1a6a1a","#1a4a6a","#6a1a6a","#2a2a2a"].map(c=>(
+                  <div key={c} onClick={()=>setShirtColor(c)}
+                    style={{width:22,height:22,background:c,border:`2px solid ${shirtColor===c?"#c8a000":"#9a9784"}`,
+                      cursor:"pointer",borderRadius:2}}/>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label style={{display:"block",marginBottom:3,color:"#555",fontSize:10}}>QUICK NAVIGATE</label>
+              <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+                {["squad","tactics","fixtures","league"].map(s=>(
+                  <button key={s} className="cm-btn sm" onClick={()=>navigate(s)}
+                    style={{textTransform:"capitalize"}}>{s}</button>
+                ))}
+              </div>
+            </div>
+            <div style={{borderTop:"1px solid #ccc",paddingTop:8,fontSize:10,color:"#666"}}>
+              <div style={{marginBottom:2}}>&#128176; Balance: <strong>{fmt(balance)}</strong></div>
+              <div style={{marginBottom:2}}>&#127942; Serie A: <strong>2nd, {CM.league.pts}pts</strong></div>
+              <div>&#128101; Squad: <strong>{players.length} players</strong></div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
